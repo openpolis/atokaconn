@@ -553,6 +553,7 @@ class ATOKAConnTest(ConnectionsTestCase):
         )
 
         # do the test
+        self.mock_post.reset_mock(return_value=False)
         atoka_conn = AtokaConn(key='testing', max_batch_file_lines=1, logger=logger)
         items = atoka_conn.get_items_from_ids(
             ["02438750586", "01234567890"],
@@ -561,7 +562,10 @@ class ATOKAConnTest(ConnectionsTestCase):
             batch_size=1,
             packages='base,shares', active="true"
         )
-        self.assertEqual(len(items), 2)
+        # una riga per file di batch: due id, due richieste; il mock risponde a ogni richiesta
+        # con gli stessi due elementi, quindi gli elementi raccolti sono quattro
+        self.assertEqual(self.mock_post.call_count, 2)
+        self.assertEqual(len(items), 4)
         self.assertEqual(items[0]['base']['taxId'], tax_id)
 
     def test_get_companies_economics_ok(self):
